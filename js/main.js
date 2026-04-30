@@ -1,5 +1,9 @@
 // 主页面导航和通用功能
 
+// 页面历史栈 - 用于实现返回上一级功能
+let pageHistory = [];
+let currentPageId = 'home';
+
 // 全局数据存储
 const appData = {
     currentUser: {
@@ -41,8 +45,35 @@ appData.friends.forEach(friend => {
     }
 });
 
+// 更新返回按钮显示状态
+function updateBackButton() {
+    const backButton = document.getElementById('back-button');
+    if (!backButton) return;
+    
+    // 只有当历史栈有记录时才显示返回按钮
+    if (pageHistory.length > 0) {
+        backButton.style.display = 'block';
+    } else {
+        backButton.style.display = 'none';
+    }
+}
+
 // 页面导航功能
 function showPage(pageId) {
+    // 如果是主页面（home, social, ai-companion, health-reminder），清空历史栈
+    const mainPages = ['home', 'social', 'ai-companion', 'health-reminder'];
+    if (mainPages.includes(pageId)) {
+        pageHistory = [];
+    } else {
+        // 如果是子页面，且不是从同一页面跳转的，添加到历史栈
+        if (currentPageId !== pageId && currentPageId !== 'home') {
+            pageHistory.push(currentPageId);
+        }
+    }
+    
+    // 更新当前页面ID
+    currentPageId = pageId;
+    
     // 隐藏所有页面
     const pages = document.querySelectorAll('.page');
     pages.forEach(page => {
@@ -55,7 +86,7 @@ function showPage(pageId) {
         targetPage.classList.add('active');
     }
     
-    // 更新导航栏活动状态
+    // 更新导航栏活动状态（只对主页面）
     const navLinks = document.querySelectorAll('.navbar-menu a');
     navLinks.forEach(link => {
         link.classList.remove('active');
@@ -69,12 +100,65 @@ function showPage(pageId) {
         }
     });
     
+    // 更新返回按钮状态
+    updateBackButton();
+    
     // 初始化对应页面
     initializePage(pageId);
+    initializeSubPage(pageId);
+}
+
+// 返回上一级
+function goBack() {
+    if (pageHistory.length > 0) {
+        const previousPage = pageHistory.pop();
+        // 直接显示上一页，不添加到历史栈
+        currentPageId = previousPage;
+        
+        // 隐藏所有页面
+        const pages = document.querySelectorAll('.page');
+        pages.forEach(page => {
+            page.classList.remove('active');
+        });
+        
+        // 显示目标页面
+        const targetPage = document.getElementById(`${previousPage}-page`);
+        if (targetPage) {
+            targetPage.classList.add('active');
+        }
+        
+        // 更新导航栏活动状态
+        const navLinks = document.querySelectorAll('.navbar-menu a');
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        navLinks.forEach(link => {
+            const onclickAttr = link.getAttribute('onclick');
+            if (onclickAttr && onclickAttr.includes(`'${previousPage}'`)) {
+                link.classList.add('active');
+            }
+        });
+        
+        // 更新返回按钮状态
+        updateBackButton();
+        
+        // 初始化对应页面
+        initializePage(previousPage);
+        initializeSubPage(previousPage);
+    }
 }
 
 // 显示子页面（用于社交和AI陪伴的子功能）
 function showSubPage(subPageId) {
+    // 添加当前页面到历史栈
+    if (currentPageId !== subPageId) {
+        pageHistory.push(currentPageId);
+    }
+    
+    // 更新当前页面ID
+    currentPageId = subPageId;
+    
     // 隐藏所有页面
     const pages = document.querySelectorAll('.page');
     pages.forEach(page => {
@@ -86,6 +170,9 @@ function showSubPage(subPageId) {
     if (targetPage) {
         targetPage.classList.add('active');
     }
+    
+    // 更新返回按钮状态
+    updateBackButton();
     
     // 初始化对应子页面
     initializeSubPage(subPageId);
