@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发社交陪伴 - 让晚年生活更精彩</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand" onclick="showPage('home')">银发社交陪伴</a>
+            <ul class="navbar-menu">
+                <li><a href="#" class="active" onclick="showPage('home')">首页</a></li>
+                <li><a href="#" onclick="showPage('social')">社交功能</a></li>
+                <li><a href="#" onclick="showPage('ai-companion')">AI陪伴</a></li>
+                <li><a href="#" onclick="showPage('health-reminder')">健康提醒</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 首页 -->
+    <div id="home-page" class="page active">
+        <div class="container">
+            <h1>欢迎来到银发社交陪伴平台</h1>
+            <p style="font-size: 24px; margin-bottom: 32px;">让晚年生活更加丰富多彩，与朋友分享快乐，让AI陪伴您度过每一天</p>
+            
+            <div class="feature-grid">
+                <div class="feature-card" onclick="showPage('social')">
+                    <div class="feature-icon">👥</div>
+                    <h3 class="feature-title">社交功能</h3>
+                    <p class="feature-description">添加好友、聊天互动、分享生活日常，让您的社交圈更加广阔</p>
+                </div>
+                
+                <div class="feature-card" onclick="showPage('ai-companion')">
+                    <div class="feature-icon">🤖</div>
+                    <h3 class="feature-title">AI陪伴</h3>
+                    <p class="feature-description">智能聊天、读新闻、讲笑话，缓解孤独，让每一天都充满乐趣</p>
+                </div>
+                
+                <div class="feature-card" onclick="showPage('health-reminder')">
+                    <div class="feature-icon">💊</div>
+                    <h3 class="feature-title">健康提醒</h3>
+                    <p class="feature-description">吃药提醒、体检提醒、重要事项提醒，关爱您的身体健康</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社交功能页面 -->
+    <div id="social-page" class="page">
+        <div class="container">
+            <h1>社交功能</h1>
+            
+            <div class="feature-grid">
+                <div class="feature-card" onclick="showSocialTab('friends')">
+                    <div class="feature-icon">👤</div>
+                    <h3 class="feature-title">添加好友</h3>
+                    <p class="feature-description">查找和添加新朋友，扩大您的社交圈</p>
+                </div>
+                
+                <div class="feature-card" onclick="showSocialTab('chat')">
+                    <div class="feature-icon">💬</div>
+                    <h3 class="feature-title">聊天互动</h3>
+                    <p class="feature-description">与好友聊天，分享生活点滴</p>
+                </div>
+                
+                <div class="feature-card" onclick="showSocialTab('share')">
+                    <div class="feature-icon">📸</div>
+                    <h3 class="feature-title">分享生活</h3>
+                    <p class="feature-description">分享您的养花、下棋等生活日常</p>
+                </div>
+            </div>
+            
+            <!-- 好友列表 -->
+            <div id="friends-tab" class="social-tab" style="display: none; margin-top: 32px;">
+                <div class="card">
+                    <div class="card-header">我的好友</div>
+                    <div class="card-body">
+                        <ul class="list" id="friends-list">
+                            <!-- 好友列表将通过JS动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">添加好友</div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">搜索好友</label>
+                            <input type="text" class="form-input" id="search-friend" placeholder="输入好友昵称或ID">
+                        </div>
+                        <button class="btn btn-primary" onclick="searchFriend()">搜索</button>
+                        
+                        <div id="search-results" style="margin-top: 24px; display: none;">
+                            <h3>搜索结果</h3>
+                            <div id="search-results-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 聊天界面 -->
+            <div id="chat-tab" class="social-tab" style="display: none; margin-top: 32px;">
+                <div class="card">
+                    <div class="card-header">选择好友聊天</div>
+                    <div class="card-body">
+                        <ul class="list" id="chat-friends-list">
+                            <!-- 可聊天的好友列表 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div id="chat-container" style="margin-top: 24px; display: none;">
+                    <div class="chat-container">
+                        <div class="chat-header" id="current-chat-friend">选择好友开始聊天</div>
+                        <div class="chat-messages" id="chat-messages">
+                            <!-- 聊天消息 -->
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="chat-input" placeholder="输入消息...">
+                            <button class="btn btn-primary" onclick="sendMessage()">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 分享生活 -->
+            <div id="share-tab" class="social-tab" style="display: none; margin-top: 32px;">
+                <div class="card">
+                    <div class="card-header">分享我的生活</div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">分享标题</label>
+                            <input type="text" class="form-input" id="share-title" placeholder="给您的分享起个标题">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">分享内容</label>
+                            <textarea class="form-textarea" id="share-content" placeholder="分享您的养花、下棋等生活日常..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">选择分类</label>
+                            <select class="form-input" id="share-category">
+                                <option value="养花">养花</option>
+                                <option value="下棋">下棋</option>
+                                <option value="烹饪">烹饪</option>
+                                <option value="旅行">旅行</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="createShare()">发布分享</button>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">朋友们的分享</div>
+                    <div class="card-body" id="shares-list">
+                        <!-- 分享列表 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI陪伴页面 -->
+    <div id="ai-companion-page" class="page">
+        <div class="container">
+            <h1>AI陪伴</h1>
+            
+            <div class="feature-grid">
+                <div class="feature-card" onclick="showAITab('chat')">
+                    <div class="feature-icon">💬</div>
+                    <h3 class="feature-title">智能聊天</h3>
+                    <p class="feature-description">与AI助手聊天，分享您的心情和想法</p>
+                </div>
+                
+                <div class="feature-card" onclick="showAITab('news')">
+                    <div class="feature-icon">📰</div>
+                    <h3 class="feature-title">读新闻</h3>
+                    <p class="feature-description">了解最新的新闻资讯，保持与世界的联系</p>
+                </div>
+                
+                <div class="feature-card" onclick="showAITab('jokes')">
+                    <div class="feature-icon">😄</div>
+                    <h3 class="feature-title">讲笑话</h3>
+                    <p class="feature-description">听有趣的笑话，让每一天都充满欢笑</p>
+                </div>
+            </div>
+            
+            <!-- AI聊天界面 -->
+            <div id="ai-chat-tab" class="ai-tab" style="display: none; margin-top: 32px;">
+                <div class="chat-container">
+                    <div class="chat-header">AI智能助手</div>
+                    <div class="chat-messages" id="ai-chat-messages">
+                        <div class="message other">
+                            <div class="message-content">您好！我是您的AI陪伴助手，很高兴能陪伴您。您想聊些什么呢？</div>
+                            <div class="message-time">刚刚</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="ai-chat-input" placeholder="输入您想说的话...">
+                        <button class="btn btn-primary" onclick="sendAIMessage()">发送</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 新闻界面 -->
+            <div id="ai-news-tab" class="ai-tab" style="display: none; margin-top: 32px;">
+                <div class="card">
+                    <div class="card-header">今日新闻</div>
+                    <div class="card-body" id="news-list">
+                        <!-- 新闻列表 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 笑话界面 -->
+            <div id="ai-jokes-tab" class="ai-tab" style="display: none; margin-top: 32px;">
+                <div class="card">
+                    <div class="card-header">开心笑话</div>
+                    <div class="card-body" id="jokes-list">
+                        <!-- 笑话列表 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 健康提醒页面 -->
+    <div id="health-reminder-page" class="page">
+        <div class="container">
+            <h1>健康提醒</h1>
+            
+            <div class="card">
+                <div class="card-header">添加新提醒</div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">提醒类型</label>
+                        <select class="form-input" id="reminder-type">
+                            <option value="吃药">吃药提醒</option>
+                            <option value="体检">体检提醒</option>
+                            <option value="运动">运动提醒</option>
+                            <option value="其他">其他提醒</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">提醒内容</label>
+                        <input type="text" class="form-input" id="reminder-content" placeholder="例如：每天早上8点吃降压药">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">提醒时间</label>
+                        <input type="datetime-local" class="form-input" id="reminder-time">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">重复频率</label>
+                        <select class="form-input" id="reminder-repeat">
+                            <option value="once">仅一次</option>
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="addReminder()">添加提醒</button>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">我的提醒</div>
+                <div class="card-body" id="reminders-list">
+                    <!-- 提醒列表 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/social.js"></script>
+    <script src="js/ai-companion.js"></script>
+    <script src="js/health-reminder.js"></script>
+</body>
+</html>
