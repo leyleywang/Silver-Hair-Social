@@ -1,26 +1,13 @@
 // 社交功能模块
 
 // 当前聊天好友
-let currentChatFriend = null;
+let currentChatFriendPage = null;
 
-// 显示社交功能标签页
-function showSocialTab(tabId) {
-    // 隐藏所有标签页
-    const tabs = document.querySelectorAll('.social-tab');
-    tabs.forEach(tab => {
-        tab.style.display = 'none';
-    });
-    
-    // 显示目标标签页
-    const targetTab = document.getElementById(`${tabId}-tab`);
-    if (targetTab) {
-        targetTab.style.display = 'block';
-    }
-}
+// ==================== 好友列表页面 ====================
 
-// 加载好友列表
-function loadFriendsList() {
-    const friendsList = document.getElementById('friends-list');
+// 加载好友列表（新页面版本）
+function loadFriendsListPage() {
+    const friendsList = document.getElementById('friends-list-page');
     if (!friendsList) return;
     
     friendsList.innerHTML = '';
@@ -38,24 +25,24 @@ function loadFriendsList() {
                     </p>
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="startChat('${friend.id}')">发消息</button>
+            <button class="btn btn-primary" onclick="startChatPage('${friend.id}')">发消息</button>
         `;
         friendsList.appendChild(listItem);
     });
 }
 
-// 搜索好友
-function searchFriend() {
-    const searchInput = document.getElementById('search-friend');
-    const searchResults = document.getElementById('search-results');
-    const searchResultsList = document.getElementById('search-results-list');
+// 搜索好友（新页面版本）
+function searchFriendPage() {
+    const searchInput = document.getElementById('search-friend-page');
+    const searchResults = document.getElementById('search-results-page');
+    const searchResultsList = document.getElementById('search-results-list-page');
     
     if (!searchInput || !searchResults || !searchResultsList) return;
     
     const searchTerm = searchInput.value.trim().toLowerCase();
     
     if (!searchTerm) {
-        alert('请输入搜索关键词');
+        showAlert('请输入搜索关键词', '提示');
         return;
     }
     
@@ -94,7 +81,7 @@ function searchFriend() {
                 </div>
                 ${isAlreadyFriend ? 
                     '<span style="color: #27ae60; font-weight: bold;">已经是好友</span>' : 
-                    `<button class="btn btn-success" onclick="addFriend('${user.id}', '${user.name}', '${user.avatar}')">添加好友</button>`
+                    `<button class="btn btn-success" onclick="addFriendPage('${user.id}', '${user.name}', '${user.avatar}')">添加好友</button>`
                 }
             `;
             searchResultsList.appendChild(resultItem);
@@ -104,12 +91,12 @@ function searchFriend() {
     searchResults.style.display = 'block';
 }
 
-// 添加好友
-function addFriend(id, name, avatar) {
+// 添加好友（新页面版本）
+function addFriendPage(id, name, avatar) {
     // 检查是否已经是好友
     const isAlreadyFriend = appData.friends.some(f => f.id === id);
     if (isAlreadyFriend) {
-        alert('您已经和这位用户是好友了');
+        showAlert('您已经和这位用户是好友了', '提示');
         return;
     }
     
@@ -127,18 +114,19 @@ function addFriend(id, name, avatar) {
     }
     
     // 刷新好友列表
-    loadFriendsList();
-    loadChatFriendsList();
+    loadFriendsListPage();
     
-    alert(`成功添加 ${name} 为好友！`);
+    showAlert(`成功添加 ${name} 为好友！`, '成功');
     
     // 刷新搜索结果
-    searchFriend();
+    searchFriendPage();
 }
 
-// 加载聊天好友列表
-function loadChatFriendsList() {
-    const chatFriendsList = document.getElementById('chat-friends-list');
+// ==================== 聊天页面 ====================
+
+// 加载聊天好友列表（新页面版本）
+function loadChatFriendsListPage() {
+    const chatFriendsList = document.getElementById('chat-friends-list-page');
     if (!chatFriendsList) return;
     
     chatFriendsList.innerHTML = '';
@@ -156,38 +144,60 @@ function loadChatFriendsList() {
                     </p>
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="startChat('${friend.id}')">开始聊天</button>
+            <button class="btn btn-primary" onclick="startChatPage('${friend.id}')">开始聊天</button>
         `;
         chatFriendsList.appendChild(listItem);
     });
 }
 
-// 开始聊天
-function startChat(friendId) {
+// 开始聊天（新页面版本）
+function startChatPage(friendId) {
     const friend = appData.friends.find(f => f.id === friendId);
     if (!friend) return;
     
-    currentChatFriend = friend;
+    currentChatFriendPage = friend;
     
     // 更新聊天标题
-    const chatHeader = document.getElementById('current-chat-friend');
+    const chatHeader = document.getElementById('current-chat-friend-page');
     if (chatHeader) {
         chatHeader.textContent = `与 ${friend.name} 聊天`;
     }
     
-    // 显示聊天容器
-    const chatContainer = document.getElementById('chat-container');
+    // 显示聊天容器，隐藏好友选择
+    const chatFriendsContainer = document.getElementById('chat-friends-container-page');
+    const chatContainer = document.getElementById('chat-container-page');
+    
+    if (chatFriendsContainer) {
+        chatFriendsContainer.style.display = 'none';
+    }
+    
     if (chatContainer) {
         chatContainer.style.display = 'block';
     }
     
     // 加载聊天消息
-    loadChatMessages(friendId);
+    loadChatMessagesPage(friendId);
 }
 
-// 加载聊天消息
-function loadChatMessages(friendId) {
-    const chatMessages = document.getElementById('chat-messages');
+// 返回好友选择
+function backToChatFriends() {
+    const chatFriendsContainer = document.getElementById('chat-friends-container-page');
+    const chatContainer = document.getElementById('chat-container-page');
+    
+    if (chatFriendsContainer) {
+        chatFriendsContainer.style.display = 'block';
+    }
+    
+    if (chatContainer) {
+        chatContainer.style.display = 'none';
+    }
+    
+    currentChatFriendPage = null;
+}
+
+// 加载聊天消息（新页面版本）
+function loadChatMessagesPage(friendId) {
+    const chatMessages = document.getElementById('chat-messages-page');
     if (!chatMessages) return;
     
     chatMessages.innerHTML = '';
@@ -220,19 +230,19 @@ function loadChatMessages(friendId) {
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-// 发送消息
-function sendMessage() {
-    if (!currentChatFriend) {
-        alert('请先选择一个好友开始聊天');
+// 发送消息（新页面版本）
+function sendMessagePage() {
+    if (!currentChatFriendPage) {
+        showAlert('请先选择一个好友开始聊天', '提示');
         return;
     }
     
-    const chatInput = document.getElementById('chat-input');
+    const chatInput = document.getElementById('chat-input-page');
     if (!chatInput) return;
     
     const messageContent = chatInput.value.trim();
     if (!messageContent) {
-        alert('请输入消息内容');
+        showAlert('请输入消息内容', '提示');
         return;
     }
     
@@ -245,17 +255,17 @@ function sendMessage() {
     };
     
     // 确保消息数组存在
-    if (!appData.messages[currentChatFriend.id]) {
-        appData.messages[currentChatFriend.id] = [];
+    if (!appData.messages[currentChatFriendPage.id]) {
+        appData.messages[currentChatFriendPage.id] = [];
     }
     
-    appData.messages[currentChatFriend.id].push(userMessage);
+    appData.messages[currentChatFriendPage.id].push(userMessage);
     
     // 清空输入框
     chatInput.value = '';
     
     // 刷新消息列表
-    loadChatMessages(currentChatFriend.id);
+    loadChatMessagesPage(currentChatFriendPage.id);
     
     // 模拟好友回复（延迟1秒）
     setTimeout(() => {
@@ -279,16 +289,18 @@ function sendMessage() {
             time: new Date().toISOString()
         };
         
-        appData.messages[currentChatFriend.id].push(friendMessage);
+        appData.messages[currentChatFriendPage.id].push(friendMessage);
         
         // 刷新消息列表
-        loadChatMessages(currentChatFriend.id);
+        loadChatMessagesPage(currentChatFriendPage.id);
     }, 1000);
 }
 
-// 加载分享列表
-function loadSharesList() {
-    const sharesList = document.getElementById('shares-list');
+// ==================== 分享生活页面 ====================
+
+// 加载分享列表（新页面版本）
+function loadSharesListPage() {
+    const sharesList = document.getElementById('shares-list-page');
     if (!sharesList) return;
     
     sharesList.innerHTML = '';
@@ -314,10 +326,10 @@ function loadSharesList() {
             <h3 style="font-size: 24px; margin-bottom: 12px;">${share.title}</h3>
             <p style="font-size: 20px; color: #444; margin-bottom: 16px;">${share.content}</p>
             <div style="display: flex; gap: 16px;">
-                <button class="btn btn-secondary" onclick="likeShare('${share.id}')">
+                <button class="btn btn-secondary" onclick="likeSharePage('${share.id}')">
                     👍 点赞 (${share.likes})
                 </button>
-                <button class="btn btn-secondary" onclick="commentShare('${share.id}')">
+                <button class="btn btn-secondary" onclick="commentSharePage('${share.id}')">
                     💬 评论
                 </button>
             </div>
@@ -326,11 +338,11 @@ function loadSharesList() {
     });
 }
 
-// 创建分享
-function createShare() {
-    const titleInput = document.getElementById('share-title');
-    const contentInput = document.getElementById('share-content');
-    const categoryInput = document.getElementById('share-category');
+// 创建分享（新页面版本）
+function createSharePage() {
+    const titleInput = document.getElementById('share-title-page');
+    const contentInput = document.getElementById('share-content-page');
+    const categoryInput = document.getElementById('share-category-page');
     
     if (!titleInput || !contentInput || !categoryInput) return;
     
@@ -339,12 +351,12 @@ function createShare() {
     const category = categoryInput.value;
     
     if (!title) {
-        alert('请输入分享标题');
+        showAlert('请输入分享标题', '提示');
         return;
     }
     
     if (!content) {
-        alert('请输入分享内容');
+        showAlert('请输入分享内容', '提示');
         return;
     }
     
@@ -368,25 +380,25 @@ function createShare() {
     contentInput.value = '';
     
     // 刷新分享列表
-    loadSharesList();
+    loadSharesListPage();
     
-    alert('分享发布成功！');
+    showAlert('分享发布成功！', '成功');
 }
 
-// 点赞分享
-function likeShare(shareId) {
+// 点赞分享（新页面版本）
+function likeSharePage(shareId) {
     const share = appData.shares.find(s => s.id === shareId);
     if (share) {
         share.likes++;
-        loadSharesList();
+        loadSharesListPage();
     }
 }
 
-// 评论分享
-function commentShare(shareId) {
-    const comment = prompt('请输入您的评论：');
-    if (comment && comment.trim()) {
-        alert('评论发送成功！');
-        // 实际应用中这里应该保存评论
-    }
+// 评论分享（新页面版本）
+function commentSharePage(shareId) {
+    showPrompt('请输入您的评论：', '发表评论', '', function(result) {
+        if (result !== null && result.trim()) {
+            showAlert('评论发送成功！', '成功');
+        }
+    });
 }

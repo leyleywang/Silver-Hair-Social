@@ -90,12 +90,12 @@ function addReminder() {
     
     // 验证输入
     if (!content) {
-        alert('请输入提醒内容');
+        showAlert('请输入提醒内容', '提示');
         return;
     }
     
     if (!time) {
-        alert('请选择提醒时间');
+        showAlert('请选择提醒时间', '提示');
         return;
     }
     
@@ -125,11 +125,14 @@ function addReminder() {
     loadRemindersList();
     
     // 显示成功提示
-    alert(`提醒添加成功！\n\n类型：${type}\n内容：${content}\n时间：${formatDateTime(time)}`);
+    const successMessage = `提醒添加成功！\n\n类型：${type}\n内容：${content}\n时间：${formatDateTime(time)}`;
+    showAlert(successMessage, '成功');
     
     // 如果是紧急提醒，额外提示
     if (isUrgent) {
-        alert('⚠️ 注意：这是一个紧急提醒（24小时内），请留意！');
+        setTimeout(() => {
+            showAlert('⚠️ 注意：这是一个紧急提醒（24小时内），请留意！', '重要提醒');
+        }, 500);
     }
 }
 
@@ -144,13 +147,13 @@ function editReminder(reminderId) {
     const reminder = appData.reminders.find(r => r.id === reminderId);
     if (!reminder) return;
     
-    // 简单实现：使用prompt让用户编辑
-    const newContent = prompt('请编辑提醒内容：', reminder.content);
-    if (newContent !== null && newContent.trim()) {
-        reminder.content = newContent.trim();
-        loadRemindersList();
-        alert('提醒已更新！');
-    }
+    showPrompt('请编辑提醒内容：', '编辑提醒', reminder.content, function(result) {
+        if (result !== null && result.trim()) {
+            reminder.content = result.trim();
+            loadRemindersList();
+            showAlert('提醒已更新！', '成功');
+        }
+    });
 }
 
 // 删除提醒
@@ -158,17 +161,21 @@ function deleteReminder(reminderId) {
     const reminder = appData.reminders.find(r => r.id === reminderId);
     if (!reminder) return;
     
-    if (confirm(`确定要删除这个"${reminder.type}"提醒吗？\n\n内容：${reminder.content}`)) {
-        // 从数组中移除
-        const index = appData.reminders.findIndex(r => r.id === reminderId);
-        if (index !== -1) {
-            appData.reminders.splice(index, 1);
+    const confirmMessage = `确定要删除这个"${reminder.type}"提醒吗？\n\n内容：${reminder.content}`;
+    
+    showConfirm(confirmMessage, '确认删除', function(result) {
+        if (result === true) {
+            // 从数组中移除
+            const index = appData.reminders.findIndex(r => r.id === reminderId);
+            if (index !== -1) {
+                appData.reminders.splice(index, 1);
+            }
+            
+            // 刷新列表
+            loadRemindersList();
+            showAlert('提醒已删除！', '成功');
         }
-        
-        // 刷新列表
-        loadRemindersList();
-        alert('提醒已删除！');
-    }
+    });
 }
 
 // 检查即将到来的提醒（页面加载时调用）
@@ -191,16 +198,7 @@ function checkUpcomingReminders() {
         
         // 延迟显示，让页面先加载完成
         setTimeout(() => {
-            alert(message);
+            showAlert(message, '即将到来的提醒');
         }, 1000);
     }
 }
-
-// 页面加载时检查提醒
-document.addEventListener('DOMContentLoaded', function() {
-    // 检查即将到来的提醒
-    checkUpcomingReminders();
-    
-    // 设置定时检查（每30分钟检查一次）
-    setInterval(checkUpcomingReminders, 30 * 60 * 1000);
-});

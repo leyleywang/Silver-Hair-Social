@@ -1,30 +1,17 @@
 // AI陪伴功能模块
 
-// 显示AI陪伴标签页
-function showAITab(tabId) {
-    // 隐藏所有标签页
-    const tabs = document.querySelectorAll('.ai-tab');
-    tabs.forEach(tab => {
-        tab.style.display = 'none';
-    });
-    
-    // 显示目标标签页
-    const targetTab = document.getElementById(`ai-${tabId}-tab`);
-    if (targetTab) {
-        targetTab.style.display = 'block';
-    }
-}
+// ==================== 智能聊天页面 ====================
 
-// 发送AI消息
-function sendAIMessage() {
-    const aiChatInput = document.getElementById('ai-chat-input');
-    const aiChatMessages = document.getElementById('ai-chat-messages');
+// 发送AI消息（新页面版本）
+function sendAIMessagePage() {
+    const aiChatInput = document.getElementById('ai-chat-input-page');
+    const aiChatMessages = document.getElementById('ai-chat-messages-page');
     
     if (!aiChatInput || !aiChatMessages) return;
     
     const messageContent = aiChatInput.value.trim();
     if (!messageContent) {
-        alert('请输入您想说的话');
+        showAlert('请输入您想说的话', '提示');
         return;
     }
     
@@ -124,12 +111,12 @@ function generateAIReply(userMessage) {
     
     // 询问新闻
     if (message.includes('新闻') || message.includes('最新消息') || message.includes('时事')) {
-        return '想了解最新新闻吗？您可以点击页面上方的"读新闻"按钮，我为您准备了一些有趣的新闻资讯。';
+        return '想了解最新新闻吗？您可以点击AI陪伴页面的"读新闻"按钮，我为您准备了一些有趣的新闻资讯。';
     }
     
     // 想要听笑话
     if (message.includes('笑话') || message.includes('开心') || message.includes('笑') || message.includes('幽默')) {
-        return '想开心一下吗？点击页面上方的"讲笑话"按钮，我为您准备了一些有趣的笑话，保证让您开怀大笑！';
+        return '想开心一下吗？点击AI陪伴页面的"讲笑话"按钮，我为您准备了一些有趣的笑话，保证让您开怀大笑！';
     }
     
     // 询问兴趣爱好
@@ -175,9 +162,11 @@ function generateAIReply(userMessage) {
     return generalReplies[Math.floor(Math.random() * generalReplies.length)];
 }
 
-// 加载新闻列表
-function loadNewsList() {
-    const newsList = document.getElementById('news-list');
+// ==================== 读新闻页面 ====================
+
+// 加载新闻列表（新页面版本）
+function loadNewsListPage() {
+    const newsList = document.getElementById('news-list-page');
     if (!newsList) return;
     
     newsList.innerHTML = '';
@@ -198,10 +187,10 @@ function loadNewsList() {
                 <span>${news.time}</span>
             </div>
             <div style="margin-top: 16px;">
-                <button class="btn btn-primary" onclick="readNews('${news.id}')">
+                <button class="btn btn-primary" onclick="readNewsPage('${news.id}')">
                     📢 为我朗读
                 </button>
-                <button class="btn btn-secondary" onclick="shareNews('${news.id}')">
+                <button class="btn btn-secondary" onclick="shareNewsPage('${news.id}')">
                     📤 分享给朋友
                 </button>
             </div>
@@ -210,33 +199,35 @@ function loadNewsList() {
     });
 }
 
-// 朗读新闻
-function readNews(newsId) {
+// 朗读新闻（新页面版本）
+function readNewsPage(newsId) {
     const news = appData.news.find(n => n.id === newsId);
     if (news) {
-        alert(`正在为您朗读：${news.title}\n\n${news.summary}`);
+        showAlert(`正在为您朗读：${news.title}\n\n${news.summary}`, '新闻朗读');
         // 实际应用中可以使用Web Speech API实现语音朗读
     }
 }
 
-// 分享新闻
-function shareNews(newsId) {
+// 分享新闻（新页面版本）
+function shareNewsPage(newsId) {
     const news = appData.news.find(n => n.id === newsId);
     if (news) {
         const friends = appData.friends.filter(f => f.status === '在线');
         if (friends.length === 0) {
-            alert('暂时没有在线的好友可以分享');
+            showAlert('暂时没有在线的好友可以分享', '提示');
             return;
         }
         
         const friendNames = friends.map(f => f.name).join('、');
-        alert(`您可以将这条新闻分享给：${friendNames}\n\n（实际应用中会弹出好友选择界面）`);
+        showAlert(`您可以将这条新闻分享给：${friendNames}\n\n（实际应用中会弹出好友选择界面）`, '分享新闻');
     }
 }
 
-// 加载笑话列表
-function loadJokesList() {
-    const jokesList = document.getElementById('jokes-list');
+// ==================== 讲笑话页面 ====================
+
+// 加载笑话列表（新页面版本）
+function loadJokesListPage() {
+    const jokesList = document.getElementById('jokes-list-page');
     if (!jokesList) return;
     
     jokesList.innerHTML = '';
@@ -253,10 +244,10 @@ function loadJokesList() {
             <h3 style="font-size: 24px; margin-bottom: 12px; color: #e74c3c;">😄 ${joke.title}</h3>
             <p style="font-size: 20px; color: #444; line-height: 1.8;">${joke.content}</p>
             <div style="margin-top: 16px;">
-                <button class="btn btn-success" onclick="tellJoke('${joke.id}')">
+                <button class="btn btn-success" onclick="tellJokePage('${joke.id}')">
                     🔊 讲给我听
                 </button>
-                <button class="btn btn-secondary" onclick="nextJoke()">
+                <button class="btn btn-secondary" onclick="nextJokePage()">
                     ➡️ 下一个笑话
                 </button>
             </div>
@@ -265,18 +256,18 @@ function loadJokesList() {
     });
 }
 
-// 讲笑话
-function tellJoke(jokeId) {
+// 讲笑话（新页面版本）
+function tellJokePage(jokeId) {
     const joke = appData.jokes.find(j => j.id === jokeId);
     if (joke) {
-        alert(`正在为您讲笑话：${joke.title}\n\n${joke.content}\n\n哈哈，好笑吗？`);
+        showAlert(`正在为您讲笑话：${joke.title}\n\n${joke.content}\n\n哈哈，好笑吗？`, '开心笑话');
         // 实际应用中可以使用Web Speech API实现语音朗读
     }
 }
 
-// 下一个笑话
-function nextJoke() {
+// 下一个笑话（新页面版本）
+function nextJokePage() {
     // 简单实现：重新加载列表
-    loadJokesList();
-    alert('为您准备了更多笑话！');
+    loadJokesListPage();
+    showAlert('为您准备了更多笑话！', '提示');
 }

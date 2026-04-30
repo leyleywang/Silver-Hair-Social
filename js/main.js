@@ -63,7 +63,8 @@ function showPage(pageId) {
     
     // 找到对应的导航链接并激活
     navLinks.forEach(link => {
-        if (link.getAttribute('onclick').includes(pageId)) {
+        const onclickAttr = link.getAttribute('onclick');
+        if (onclickAttr && onclickAttr.includes(`'${pageId}'`)) {
             link.classList.add('active');
         }
     });
@@ -72,19 +73,58 @@ function showPage(pageId) {
     initializePage(pageId);
 }
 
+// 显示子页面（用于社交和AI陪伴的子功能）
+function showSubPage(subPageId) {
+    // 隐藏所有页面
+    const pages = document.querySelectorAll('.page');
+    pages.forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    // 显示目标子页面
+    const targetPage = document.getElementById(`${subPageId}-page`);
+    if (targetPage) {
+        targetPage.classList.add('active');
+    }
+    
+    // 初始化对应子页面
+    initializeSubPage(subPageId);
+}
+
+// 初始化子页面
+function initializeSubPage(subPageId) {
+    switch (subPageId) {
+        case 'social-friends':
+            loadFriendsListPage();
+            break;
+        case 'social-chat':
+            loadChatFriendsListPage();
+            break;
+        case 'social-share':
+            loadSharesListPage();
+            break;
+        case 'ai-chat':
+            // AI聊天页面已初始化
+            break;
+        case 'ai-news':
+            loadNewsListPage();
+            break;
+        case 'ai-jokes':
+            loadJokesListPage();
+            break;
+        default:
+            break;
+    }
+}
+
 // 初始化页面
 function initializePage(pageId) {
     switch (pageId) {
         case 'social':
-            // 初始化社交页面
-            loadFriendsList();
-            loadChatFriendsList();
-            loadSharesList();
+            // 社交入口页面，不需要初始化
             break;
         case 'ai-companion':
-            // 初始化AI陪伴页面
-            loadNewsList();
-            loadJokesList();
+            // AI陪伴入口页面，不需要初始化
             break;
         case 'health-reminder':
             // 初始化健康提醒页面
@@ -117,27 +157,157 @@ function formatTime(timeString) {
     return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 }
 
+// ==================== 自定义提示框函数 ====================
+
+// 全局回调函数存储
+let confirmCallback = null;
+let promptCallback = null;
+
+// 显示Alert提示框
+function showAlert(message, title = '提示') {
+    const overlay = document.getElementById('modal-overlay');
+    const alertModal = document.getElementById('alert-modal');
+    const alertTitle = document.getElementById('alert-title');
+    const alertMessage = document.getElementById('alert-message');
+    
+    if (overlay && alertModal && alertTitle && alertMessage) {
+        alertTitle.textContent = title;
+        alertMessage.textContent = message;
+        overlay.style.display = 'flex';
+        alertModal.style.display = 'block';
+    }
+}
+
+// 关闭Alert提示框
+function closeAlertModal() {
+    const overlay = document.getElementById('modal-overlay');
+    const alertModal = document.getElementById('alert-modal');
+    
+    if (overlay && alertModal) {
+        overlay.style.display = 'none';
+        alertModal.style.display = 'none';
+    }
+}
+
+// 显示Confirm确认框
+function showConfirm(message, title = '确认', callback = null) {
+    const overlay = document.getElementById('modal-overlay');
+    const confirmModal = document.getElementById('confirm-modal');
+    const confirmTitle = document.getElementById('confirm-title');
+    const confirmMessage = document.getElementById('confirm-message');
+    
+    if (overlay && confirmModal && confirmTitle && confirmMessage) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmCallback = callback;
+        overlay.style.display = 'flex';
+        confirmModal.style.display = 'block';
+    }
+}
+
+// 关闭Confirm确认框
+function closeConfirmModal(result) {
+    const overlay = document.getElementById('modal-overlay');
+    const confirmModal = document.getElementById('confirm-modal');
+    
+    if (overlay && confirmModal) {
+        overlay.style.display = 'none';
+        confirmModal.style.display = 'none';
+    }
+    
+    // 执行回调函数
+    if (typeof confirmCallback === 'function') {
+        confirmCallback(result);
+        confirmCallback = null;
+    }
+}
+
+// 显示Prompt输入框
+function showPrompt(message, title = '输入', defaultValue = '', callback = null) {
+    const overlay = document.getElementById('modal-overlay');
+    const promptModal = document.getElementById('prompt-modal');
+    const promptTitle = document.getElementById('prompt-title');
+    const promptMessage = document.getElementById('prompt-message');
+    const promptInput = document.getElementById('prompt-input');
+    
+    if (overlay && promptModal && promptTitle && promptMessage && promptInput) {
+        promptTitle.textContent = title;
+        promptMessage.textContent = message;
+        promptInput.value = defaultValue || '';
+        promptCallback = callback;
+        overlay.style.display = 'flex';
+        promptModal.style.display = 'block';
+        
+        // 聚焦到输入框
+        setTimeout(() => {
+            promptInput.focus();
+        }, 100);
+    }
+}
+
+// 关闭Prompt输入框
+function closePromptModal(useValue = true) {
+    const overlay = document.getElementById('modal-overlay');
+    const promptModal = document.getElementById('prompt-modal');
+    const promptInput = document.getElementById('prompt-input');
+    
+    let result = null;
+    
+    if (useValue && promptInput) {
+        result = promptInput.value;
+    }
+    
+    if (overlay && promptModal) {
+        overlay.style.display = 'none';
+        promptModal.style.display = 'none';
+    }
+    
+    // 执行回调函数
+    if (typeof promptCallback === 'function') {
+        promptCallback(result);
+        promptCallback = null;
+    }
+    
+    return result;
+}
+
 // 页面加载完成后初始化
 document.addEventListener('DOMContentLoaded', function() {
     // 默认显示首页
     showPage('home');
     
     // 为聊天输入框添加回车键发送功能
-    const chatInput = document.getElementById('chat-input');
-    if (chatInput) {
-        chatInput.addEventListener('keypress', function(e) {
+    const chatInputPage = document.getElementById('chat-input-page');
+    if (chatInputPage) {
+        chatInputPage.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
-                sendMessage();
+                sendMessagePage();
             }
         });
     }
     
-    const aiChatInput = document.getElementById('ai-chat-input');
-    if (aiChatInput) {
-        aiChatInput.addEventListener('keypress', function(e) {
+    const aiChatInputPage = document.getElementById('ai-chat-input-page');
+    if (aiChatInputPage) {
+        aiChatInputPage.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
-                sendAIMessage();
+                sendAIMessagePage();
             }
         });
     }
+    
+    // 为Prompt输入框添加回车键确认功能
+    const promptInput = document.getElementById('prompt-input');
+    if (promptInput) {
+        promptInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                closePromptModal(true);
+            }
+        });
+    }
+    
+    // 检查即将到来的提醒
+    checkUpcomingReminders();
+    
+    // 设置定时检查（每30分钟检查一次）
+    setInterval(checkUpcomingReminders, 30 * 60 * 1000);
 });
